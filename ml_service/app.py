@@ -6,7 +6,8 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-MODEL_PATH = 'model_prediksi_tren.pkl'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, 'model_prediksi_tren.pkl')
 model = joblib.load(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
 
 

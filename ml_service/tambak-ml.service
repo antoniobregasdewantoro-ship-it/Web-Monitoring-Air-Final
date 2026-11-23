@@ -1,0 +1,15 @@
+[Unit]
+Description=Service Machine Learning Prediksi Tambak (Flask API)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/web-monitoring-tambak-main/ml_service
+ExecStart=/usr/bin/python3 app.py
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

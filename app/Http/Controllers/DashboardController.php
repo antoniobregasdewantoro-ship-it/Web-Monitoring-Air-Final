@@ -111,7 +111,8 @@ class DashboardController extends Controller
 
         // Machine Learning Prediksi +1 Jam
         try {
-            $response = Http::asJson()->timeout(3)->post('http://127.0.0.1:5000/predict', [
+            $mlUrl = config('services.ml.url', 'http://127.0.0.1:5000/predict');
+            $response = Http::asJson()->timeout(3)->post($mlUrl, [
                 'ph'              => $ph,
                 'suhu'            => $suhu,
                 'tds'             => $tds,
