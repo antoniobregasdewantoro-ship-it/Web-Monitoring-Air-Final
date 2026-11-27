@@ -726,8 +726,8 @@ body.dark .btn-filter-clear:hover {
                     <label class="form-label-custom">Status</label>
                     <select id="status_filter" class="form-select form-select-custom shadow-none">
                         <option value="all">Semua</option>
-                        <option value="normal">Normal</option>
-                        <option value="warning">Warning</option>
+                        <option value="normal">Baik</option>
+                        <option value="warning">Sedang</option>
                         <option value="critical">Buruk</option>
                     </select>
                 </div>
@@ -753,8 +753,8 @@ body.dark .btn-filter-clear:hover {
                     <small class="text-slate d-block" style="font-size: 0.78rem;" id="tabel_hasil_text">0 hasil</small>
                 </div>
                 <select id="sort_order" class="form-select select-outline shadow-none" onchange="loadHistoryData()">
-                    <option value="latest">Latest First</option>
-                    <option value="oldest">Oldest First</option>
+                    <option value="latest">Terbaru</option>
+                    <option value="oldest">Terlama</option>
                 </select>
             </div>
 
@@ -842,16 +842,16 @@ function evaluateWaterQuality(item) {
         };
     } else if (kualitas >= 45) {
         return {
-            label: 'Warning',
-            textLabel: 'Cukup',
+            label: 'Waspada',
+            textLabel: 'Sedang',
             dotColor: '#F59E0B',
             textColor: '#D97706',
-            badgeHtml: '<span class="badge-kualitas-cukup">Cukup</span>',
+            badgeHtml: '<span class="badge-kualitas-cukup">Sedang</span>',
             category: 'warning'
         };
     } else {
         return {
-            label: 'Critical',
+            label: 'Kritis',
             textLabel: 'Buruk',
             dotColor: '#EF4444',
             textColor: '#EF4444',
@@ -913,7 +913,7 @@ function loadHistoryData(keepPage = false) {
                 let isDark = document.documentElement.classList.contains('dark') || document.body.classList
                     .contains('dark') || document.documentElement.getAttribute('data-bs-theme') === 'dark';
                 let normalRatio = normalCount / totalData;
-                let qualityText = normalRatio >= 0.7 ? "Baik" : (normalRatio >= 0.4 ? "Cukup" : "Buruk");
+                let qualityText = normalRatio >= 0.7 ? "Baik" : (normalRatio >= 0.4 ? "Sedang" : "Buruk");
                 let qualityColor = normalRatio >= 0.7 ? (isDark ? "#34D399" : "#10B981") : (normalRatio >=
                     0.4 ? (isDark ? "#FBBF24" : "#D97706") : (isDark ? "#F87171" : "#EF4444"));
 

@@ -202,7 +202,7 @@ class DashboardController extends Controller
             return "Kondisi diperkirakan menurun menjadi Waspada. Siapkan tindakan korektif ringan dan perketat pemantauan.";
         }
         if ($predicted === 'Buruk') {
-            return "PERINGATAN KRITIS! Kondisi diprediksi memburuk signifikan. Segera siapkan mitigasi darurat seperti Sipon, penambahan kincir, atau pergantian air.";
+            return "PERINGATAN KRITIS! Kondisi diprediksi memburuk signifikan. Segera siapkan mitigasi darurat seperti sipon, penambahan kincir, atau pergantian air.";
         }
         if (in_array($current, ['Sedang', 'Buruk']) && $predicted === 'Baik') {
             return "Kondisi diprediksi akan membaik. Tetap lanjutkan tindakan korektif yang sedang berjalan hingga parameter benar-benar stabil.";
@@ -412,57 +412,57 @@ class DashboardController extends Controller
 
         if ($hasCritical) {
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP BURUK', 'level' => 'danger', 'time' => 'Segera',
+                'type'  => 'KONDISI BURUK', 'badge' => 'SOP KOREKTIF', 'level' => 'danger', 'time' => 'Segera',
                 'title' => 'Verifikasi & Pemeriksaan Tambak',
                 'desc'  => '1. Lakukan verifikasi pembacaan sensor.<br>2. Lakukan pemeriksaan langsung terhadap kondisi tambak.', 
                 'icon'  => 'fas fa-search-location'
             ];
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP BURUK', 'level' => 'danger', 'time' => 'Segera',
+                'type'  => 'KONDISI BURUK', 'badge' => 'SOP KOREKTIF', 'level' => 'danger', 'time' => 'Segera',
                 'title' => 'Evaluasi Organisme & Sirkulasi',
                 'desc'  => '3. Amati perilaku udang dan ikan.<br>4. Evaluasi pemberian pakan.<br>5. Evaluasi kondisi sirkulasi air.', 
                 'icon'  => 'fas fa-water'
             ];
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP BURUK', 'level' => 'danger', 'time' => 'Pasca Tindakan',
+                'type'  => 'KONDISI BURUK', 'badge' => 'SOP KOREKTIF', 'level' => 'danger', 'time' => 'Pasca Tindakan',
                 'title' => 'Tindakan Korektif & Pencatatan',
                 'desc'  => '6. Lakukan tindakan korektif sesuai parameter yang bermasalah.<br>7. Lakukan monitoring ulang setelah tindakan.<br>8. Catat kejadian dan tindakan yang dilakukan.', 
                 'icon'  => 'fas fa-clipboard-check'
             ];
         } elseif ($hasWarning) {
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP SEDANG', 'level' => 'warning', 'time' => 'Rutin',
+                'type'  => 'KONDISI SEDANG', 'badge' => 'SOP WASPADA', 'level' => 'warning', 'time' => 'Rutin',
                 'title' => 'Pemeriksaan Tambak & Sensor',
                 'desc'  => '1. Lakukan pemeriksaan kondisi tambak.<br>2. Periksa kembali pembacaan sensor.', 
                 'icon'  => 'fas fa-microchip'
             ];
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP SEDANG', 'level' => 'warning', 'time' => 'Rutin',
+                'type'  => 'KONDISI SEDANG', 'badge' => 'SOP WASPADA', 'level' => 'warning', 'time' => 'Rutin',
                 'title' => 'Amati Organisme & Pakan',
                 'desc'  => '3. Amati aktivitas udang dan ikan.<br>4. Periksa respons terhadap pakan.', 
                 'icon'  => 'fas fa-fish'
             ];
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP SEDANG', 'level' => 'warning', 'time' => 'Berkala',
+                'type'  => 'KONDISI SEDANG', 'badge' => 'SOP WASPADA', 'level' => 'warning', 'time' => 'Berkala',
                 'title' => 'Evaluasi Air, Tindakan & Catat',
                 'desc'  => '5. Tingkatkan frekuensi pengamatan.<br>6. Evaluasi kondisi air.<br>7. Lakukan tindakan korektif apabila kondisi terus memburuk.<br>8. Catat kejadian pada log budidaya.', 
                 'icon'  => 'fas fa-clipboard-list'
             ];
         } else {
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP BAIK', 'level' => 'success', 'time' => 'Sesuai Jadwal',
+                'type'  => 'KONDISI BAIK', 'badge' => 'SOP RUTIN', 'level' => 'success', 'time' => 'Sesuai Jadwal',
                 'title' => 'Operasional & Pakan Normal',
                 'desc'  => '1. Budidaya dilanjutkan secara normal.<br>2. Pemberian pakan dilakukan sesuai jadwal.', 
                 'icon'  => 'fas fa-check-circle'
             ];
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP BAIK', 'level' => 'success', 'time' => 'Rutin',
+                'type'  => 'KONDISI BAIK', 'badge' => 'SOP RUTIN', 'level' => 'success', 'time' => 'Rutin',
                 'title' => 'Monitoring IoT & Visual',
                 'desc'  => '3. Monitoring IoT tetap berjalan.<br>4. Kondisi organisme diamati secara visual.', 
                 'icon'  => 'fas fa-eye'
             ];
             $recommendations[] = [
-                'type'  => 'PROSEDUR SOP', 'badge' => 'SOP BAIK', 'level' => 'success', 'time' => 'Otomatis',
+                'type'  => 'KONDISI BAIK', 'badge' => 'SOP RUTIN', 'level' => 'success', 'time' => 'Otomatis',
                 'title' => 'Pencatatan & Sistem',
                 'desc'  => '5. Data kualitas air dicatat secara otomatis.<br>6. Tidak diperlukan tindakan korektif khusus.', 
                 'icon'  => 'fas fa-database'

@@ -732,17 +732,17 @@ body.dark-mode .btn-chart-tab.active {
         class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
             <span class="text-uppercase fw-bold text-primary small"
-                style="letter-spacing: 0.5px; font-size: 0.75rem;">WATER QUALITY MONITORING</span>
-            <h2 class="fw-bold m-0 text-dark" style="font-size: 1.8rem;">Dashboard Monitoring</h2>
-            <p class="text-secondary small m-0">Pantau kondisi kualitas air secara real-time.</p>
+                style="letter-spacing: 0.5px; font-size: 0.75rem;">PEMANTAUAN KUALITAS AIR</span>
+            <h2 class="fw-bold m-0 text-dark" style="font-size: 1.8rem;">Dashboard Pemantauan</h2>
+            <p class="text-secondary small m-0">Pantau kondisi kualitas air tambak secara real-time.</p>
         </div>
         <div id="system-status-container"
             class="d-inline-flex flex-wrap align-items-center bg-white px-3 py-2 rounded-pill shadow-sm"
             style="width: fit-content;">
             <span id="system-status-dot" class="badge bg-success rounded-circle p-1 me-2"
                 style="width: 8px; height: 8px; flex-shrink: 0;"></span>
-            <span id="system-status-text" class="fw-bold small me-2 text-dark text-nowrap">System Online</span>
-            <span class="text-muted small text-nowrap" style="font-size: 0.8rem;">Last updated: <span
+            <span id="system-status-text" class="fw-bold small me-2 text-dark text-nowrap">Sistem Online</span>
+            <span class="text-muted small text-nowrap" style="font-size: 0.8rem;">Diperbarui: <span
                     id="last-updated-time">--:--:--</span></span>
         </div>
     </div>
@@ -763,7 +763,7 @@ body.dark-mode .btn-chart-tab.active {
                             style="font-size: 0.75rem; letter-spacing: 0.5px; color: #52708f;">KUALITAS AIR</span>
                         <div id="quality-pill-wrapper" class="badge-normal shadow-sm">
                             <span id="quality-dot" class="badge-dot"></span>
-                            <span id="quality-label">Normal</span>
+                            <span id="quality-label">Baik</span>
                         </div>
                     </div>
                     <div class="d-flex align-items-center justify-content-center shadow-sm"
@@ -835,7 +835,7 @@ body.dark-mode .btn-chart-tab.active {
                         <i class="fas fa-location-dot text-danger"></i> {{ $cuaca['lokasi'] ?? 'Sidoarjo' }}
                     </div>
                     <div class="text-end" style="line-height: 1.1;">
-                        <div class="fw-bold" style="font-size: 0.95rem; color: #0c2d2a;">Weather</div>
+                        <div class="fw-bold" style="font-size: 0.95rem; color: #0c2d2a;">Cuaca</div>
                         <span style="font-size: 0.72rem; color: #417280;">{{ $cuaca['hari'] ?? 'Hari ini' }}</span>
                     </div>
                 </div>
@@ -990,8 +990,8 @@ body.dark-mode .btn-chart-tab.active {
                                 <span class="badge-ml-engine d-inline-block mt-1 mt-md-0">ML &amp; FUZZY SOP</span>
                             </div>
                             <div class="text-muted mt-1" style="font-size: 0.85rem; line-height: 1.4;">
-                                Evaluasi kondisi kolam secara cerdas menggunakan perpaduan Machine Learning, Logic
-                                Fuzzy, dan SOP Budidaya.
+                                Evaluasi kondisi tambak secara cerdas menggunakan perpaduan Machine Learning, Fuzzy
+                                Logic, dan SOP Budidaya.
                             </div>
                         </div>
                     </div>
@@ -1034,7 +1034,7 @@ body.dark-mode .btn-chart-tab.active {
                             </div>
                             <div class="loading-step" id="step-3">
                                 <div class="loading-dot"></div>
-                                <span>Mengevaluasi Logic Fuzzy...</span>
+                                <span>Mengevaluasi Fuzzy Logic...</span>
                             </div>
                         </div>
                     </div>
@@ -1049,18 +1049,18 @@ body.dark-mode .btn-chart-tab.active {
     <div
         class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 mt-4">
         <div>
-            <h4 class="fw-bold mb-0 text-dark">Monitoring Data</h4>
+            <h4 class="fw-bold mb-0 text-dark">Data Pemantauan</h4>
             <small class="text-muted">Grafik historis parameter kualitas air</small>
         </div>
         <div
             class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto justify-content-between justify-content-md-end">
             <div class="btn-group btn-group-sm" role="group">
                 <button type="button" id="btn-today" class="btn btn-outline-primary btn-chart-filter active"
-                    onclick="filterChartTime('today')">Today</button>
+                    onclick="filterChartTime('today')">Hari Ini</button>
                 <button type="button" id="btn-7days" class="btn btn-outline-primary btn-chart-filter"
-                    onclick="filterChartTime('7days')">7 Days</button>
+                    onclick="filterChartTime('7days')">7 Hari</button>
                 <button type="button" id="btn-30days" class="btn btn-outline-primary btn-chart-filter"
-                    onclick="filterChartTime('30days')">30 Days</button>
+                    onclick="filterChartTime('30days')">30 Hari</button>
             </div>
         </div>
     </div>
@@ -1292,26 +1292,26 @@ function updateChartStats(key, arrData, unit = '') {
 
 function evalPh(val) {
     if (val >= 6.5 && val <= 8.5) return 'Normal';
-    if ((val >= 6.0 && val < 6.5) || (val > 8.5 && val <= 9.0)) return 'Warning';
-    return 'Critical';
+    if ((val >= 6.0 && val < 6.5) || (val > 8.5 && val <= 9.0)) return 'Waspada';
+    return 'Kritis';
 }
 
 function evalSuhu(val) {
     if (val >= 26.0 && val <= 31.0) return 'Normal';
-    if ((val >= 24.0 && val < 26.0) || (val > 31.0 && val <= 33.0)) return 'Warning';
-    return 'Critical';
+    if ((val >= 24.0 && val < 26.0) || (val > 31.0 && val <= 33.0)) return 'Waspada';
+    return 'Kritis';
 }
 
 function evalTds(val) {
     if (val <= 500) return 'Normal';
-    if (val <= 1000) return 'Warning';
-    return 'Critical';
+    if (val <= 1000) return 'Waspada';
+    return 'Kritis';
 }
 
 function evalKekeruhan(val) {
     if (val <= 20.0) return 'Normal';
-    if (val <= 50.0) return 'Warning';
-    return 'Critical';
+    if (val <= 50.0) return 'Waspada';
+    return 'Kritis';
 }
 
 function updateBadgeUI(elementId, status) {
@@ -1320,12 +1320,12 @@ function updateBadgeUI(elementId, status) {
     if (status === 'Normal') {
         el.className = 'badge-normal';
         el.innerHTML = `<span class="badge-dot"></span> Normal`;
-    } else if (status === 'Warning') {
+    } else if (status === 'Waspada') {
         el.className = 'badge-warning-custom';
-        el.innerHTML = `<span class="badge-dot"></span> Warning`;
+        el.innerHTML = `<span class="badge-dot"></span> Waspada`;
     } else {
         el.className = 'badge-danger-custom';
-        el.innerHTML = `<span class="badge-dot"></span> Critical`;
+        el.innerHTML = `<span class="badge-dot"></span> Kritis`;
     }
 }
 
@@ -1394,23 +1394,23 @@ function updateSensorBadgesAndValues(latest) {
     const qualityScore = (latest.kualitas !== null && latest.kualitas !== undefined) ?
         Math.round(parseFloat(latest.kualitas)) : calculateGaugeScore(phVal, suhuVal, tdsVal, ntuVal);
 
-    let qualityText = 'Normal';
+    let qualityText = 'Baik';
     let qualityColor = '#10b981';
     let summary = 'Semua parameter dalam kondisi aman dan optimal.';
     let pillClass = 'badge-normal shadow-sm';
 
     if (qualityScore < 45) {
-        qualityText = 'Critical';
+        qualityText = 'Buruk';
         qualityColor = '#ef4444';
-        summary = 'Kualitas air kritis, perlu tindakan pengondisian segera.';
+        summary = 'Kualitas air buruk, perlu tindakan pengondisian segera.';
         pillClass = 'badge-danger-custom shadow-sm';
     } else if (qualityScore < 75) {
-        qualityText = 'Warning';
+        qualityText = 'Sedang';
         qualityColor = '#f59e0b';
         summary = 'Kualitas air kurang stabil, pantau perubahan pH & suhu.';
         pillClass = 'badge-warning-custom shadow-sm';
     } else {
-        qualityText = 'Normal';
+        qualityText = 'Baik';
         qualityColor = '#10b981';
         summary = 'Semua parameter dalam kondisi aman dan optimal.';
         pillClass = 'badge-normal shadow-sm';
@@ -1773,7 +1773,7 @@ function fetchRealtimeData() {
             if (dotEl) dotEl.className = 'badge bg-success rounded-circle p-1 me-2';
 
             const statusTextEl = document.getElementById('system-status-text');
-            if (statusTextEl) statusTextEl.textContent = 'System Online';
+            if (statusTextEl) statusTextEl.textContent = 'Sistem Online';
         })
         .catch(() => {
             const updatedEl = document.getElementById('last-updated-time');
@@ -1785,7 +1785,7 @@ function fetchRealtimeData() {
             if (dotEl) dotEl.className = 'badge bg-warning rounded-circle p-1 me-2';
 
             const statusTextEl = document.getElementById('system-status-text');
-            if (statusTextEl) statusTextEl.textContent = 'Live Cache';
+            if (statusTextEl) statusTextEl.textContent = 'Data Cache';
         });
 }
 
