@@ -12,16 +12,16 @@ model = joblib.load(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
 
 
 def evaluasi_kondisi_air(ph, suhu, tds, kekeruhan):
-    """Evaluasi kriteria kualitas air (Buruk, Sedang, Baik)."""
+    """Evaluasi kriteria kualitas air (Buruk, Sedang, Baik) sinkron dengan ambang batas sistem."""
     # 1. Kriteria Buruk (Kritis)
-    if (ph < 6.0 or ph > 9.0) or (suhu < 24.0 or suhu >= 34.0) or (tds < 100.0 or tds > 1000.0) or (kekeruhan > 45.0):
+    if (ph < 6.0 or ph > 9.0) or (suhu < 24.0 or suhu > 33.0) or (tds > 1000.0) or (kekeruhan > 50.0):
         return 'Buruk'
 
-    # 2. Kriteria Baik (Optimal)
-    if (7.0 <= ph <= 8.5) and (26.0 <= suhu <= 32.0) and (150.0 <= tds <= 500.0) and (0.0 <= kekeruhan <= 30.0):
+    # 2. Kriteria Baik (Normal / Optimal)
+    if (6.5 <= ph <= 8.5) and (26.0 <= suhu <= 31.0) and (tds <= 500.0) and (kekeruhan <= 20.0):
         return 'Baik'
 
-    # 3. Kriteria Sedang (Warning/Waspada)
+    # 3. Kriteria Sedang (Waspada)
     return 'Sedang'
 
 

@@ -200,9 +200,9 @@ class SensorController extends Controller
             return 'Belum Dihitung';
         }
 
-        if ($value <= 40) {
+        if ($value < 45) {
             return 'Buruk';
-        } elseif ($value >= 60) {
+        } elseif ($value >= 75) {
             return 'Baik';
         } else {
             return 'Sedang';
@@ -222,31 +222,27 @@ class SensorController extends Controller
           
             $status = "Normal";
             $langkah = [];
-            $kritis = 0;
+            $isKritis = ($ph < 6.0 || $ph > 9.0) || ($suhu < 24.0 || $suhu > 33.0) || $tds > 1000 || $kekeruhan > 50.0;
 
             if ($ph < 6.5 || $ph > 8.5) {
-                $status = "Warning";
-                $langkah[] = "1. Lakukan sirkulasi atau pergantian air kolam sebesar 20-30%.";
-                $kritis++;
+                $status = "Waspada";
+                $langkah[] = "1. Lakukan sirkulasi atau pergantian air tambak sebesar 20-30%.";
             }
-            if ($suhu < 26 || $suhu > 32) {
-                $status = "Warning";
+            if ($suhu < 26.0 || $suhu > 31.0) {
+                $status = "Waspada";
                 $langkah[] = "2. Nyalakan kincir air/aerator untuk menstabilkan suhu dan suplai oksigen.";
-                $kritis++;
             }
-            if ($tds > 1000) {
-                $status = "Warning";
+            if ($tds > 500) {
+                $status = "Waspada";
                 $langkah[] = "3. Endapkan air atau periksa sistem filter bio untuk mengurangi padatan TDS.";
-                $kritis++;
             }
-            if ($kekeruhan > 50) {
-                $status = "Warning";
+            if ($kekeruhan > 20.0) {
+                $status = "Waspada";
                 $langkah[] = "4. Hentikan pemberian pakan sementara waktu dan berikan probiotik air.";
-                $kritis++;
             }
 
-            if ($kritis >= 2) {
-                $status = "Critical";
+            if ($isKritis) {
+                $status = "Kritis";
             }
 
        

@@ -16,6 +16,9 @@ class DashboardController extends Controller
     public function index()
     {
         $sensorData = Sensor::perSlot()->orderBy('id', 'desc')->take(1440)->get()->reverse()->values();
+        if ($sensorData->isNotEmpty()) {
+            $this->ensureSensorQuality($sensorData->last());
+        }
         $cuaca = $this->getCuacaData();
 
         return view('dashboard', compact('sensorData', 'cuaca'));
@@ -181,6 +184,7 @@ class DashboardController extends Controller
             ],
             'hybrid_ai'    => [
                 'status_saat_ini'   => $statusFuzzySaatIni,
+                'skor_kualitas'     => round((float) $fuzzyScore),
                 'status_prediksi'   => $statusPrediksiMl,
                 'keterangan_status' => $keteranganStatus,
                 'is_offline'        => $isOffline,
@@ -214,32 +218,32 @@ class DashboardController extends Controller
     private function getPredictiveAdvice($mlData)
     {
         $advice = [];
-        $predPh = (float) ($mlData['ph'] ?? 7.0);
-        $predSuhu = (float) ($mlData['suhu'] ?? 28.0);
-        $predKekeruhan = (float) ($mlData['kekeruhan'] ?? 0.0);
-        $predTds = (float) ($mlData['tds'] ?? 0.0);
+        $predPh = (float) ($mlData['ph_next'] ?? $mlData['ph'] ?? 7.0);
+        $predSuhu = (float) ($mlData['suhu_next'] ?? $mlData['suhu'] ?? 28.0);
+        $predKekeruhan = (float) ($mlData['kekeruhan_next'] ?? $mlData['kekeruhan'] ?? 0.0);
+        $predTds = (float) ($mlData['tds_next'] ?? $mlData['tds'] ?? 0.0);
 
-        if ($predPh < 6.8 || $predPh > 8.5) {
+        if ($predPh < 6.5 || $predPh > 8.5) {
             $advice[] = [
                 'type'  => 'PH AIR', 'badge' => 'PREVENTIF', 'level' => 'warning',
                 'title' => 'Antisipasi Perubahan pH',
-                'desc'  => 'pH diprediksi bergerak di luar batas optimal (6.8 - 8.5). Siapkan larutan kapur atau probiotik sebagai tindakan korektif cepat.', 'icon'  => 'fas fa-vial'
+                'desc'  => 'pH diprediksi bergerak di luar batas normal (6.5 - 8.5). Siapkan larutan kapur atau probiotik sebagai tindakan korektif cepat.', 'icon'  => 'fas fa-vial'
             ];
         }
 
-        if ($predSuhu < 26.0 || $predSuhu > 34.0) {
+        if ($predSuhu < 26.0 || $predSuhu > 31.0) {
             $advice[] = [
                 'type'  => 'SUHU', 'badge' => 'PREVENTIF', 'level' => 'warning',
                 'title' => 'Persiapan Fluktuasi Suhu',
-                'desc'  => 'Suhu diprediksi di luar batas optimal (26 - 34°C). Bersiap untuk menyesuaikan manajemen pakan pada jam berikutnya.', 'icon'  => 'fas fa-temperature-half'
+                'desc'  => 'Suhu diprediksi di luar batas normal (26 - 31°C). Bersiap untuk menyesuaikan manajemen pakan dan kincir pada jam berikutnya.', 'icon'  => 'fas fa-temperature-half'
             ];
         }
 
-        if ($predKekeruhan > 43.0) {
+        if ($predKekeruhan > 20.0) {
             $advice[] = [
                 'type'  => 'KEKERUHAN', 'badge' => 'PREVENTIF', 'level' => 'warning',
                 'title' => 'Pantau Kekeruhan Tambak',
-                'desc'  => 'Tren kekeruhan diprediksi melebihi batas optimal (> 43 NTU). Pertimbangkan sirkulasi tambahan atau persiapan sipon.', 'icon'  => 'fas fa-water'
+                'desc'  => 'Tren kekeruhan diprediksi melebihi batas normal (> 20 NTU). Pertimbangkan sirkulasi tambahan atau persiapan sipon.', 'icon'  => 'fas fa-water'
             ];
         }
 
@@ -247,7 +251,7 @@ class DashboardController extends Controller
             $advice[] = [
                 'type'  => 'TDS AIR', 'badge' => 'PREVENTIF', 'level' => 'warning',
                 'title' => 'Antisipasi Kenaikan TDS',
-                'desc'  => 'TDS diprediksi melebihi batas optimal (> 500 ppm). Siapkan sirkulasi air atau penambahan air jernih.', 'icon'  => 'fas fa-filter'
+                'desc'  => 'TDS diprediksi melebihi batas normal (> 500 ppm). Siapkan sirkulasi air atau penambahan air jernih.', 'icon'  => 'fas fa-filter'
             ];
         }
 
@@ -285,93 +289,65 @@ class DashboardController extends Controller
     }
 
     /**
-     * KALKULASI FUZZY MAMDANI PRESI SAMA DENGAN DOKUMEN SOP PDF BAB 4.1
+     * KALKULASI FUZZY MAMDANI TERPADU (SINKRON DENGAN AMBANG BATAS SENSOR & ML)
+     * - pH Normal: 6.5 - 8.5 | Waspada: 6.0 - 6.5 atau 8.5 - 9.0 | Kritis: < 6.0 atau > 9.0
+     * - Suhu Normal: 26.0 - 31.0 | Waspada: 24.0 - 26.0 atau 31.0 - 33.0 | Kritis: < 24.0 atau > 33.0
+     * - TDS Normal: <= 500 | Waspada: 500 - 1000 | Kritis: > 1000
+     * - Kekeruhan Normal: <= 20.0 | Waspada: 20.0 - 50.0 | Kritis: > 50.0
      */
     public function calculateFuzzyQuality($ph, $suhu, $tds, $ntu)
     {
-        // 1. Membership pH (Murni Netral pada 6.8 - 8.5, Asam 0% di atas pH 6.8)
-        $ph_membership = [
-            'asam'   => $this->trapezoid($ph, 0, 0, 6.0, 6.8),
-            'netral' => $this->trapezoid($ph, 6.5, 7.0, 8.5, 9.0),
-            'basa'   => $this->trapezoid($ph, 8.5, 9.0, 14.0, 14.0),
+        // 1. Membership pH
+        $ph_normal  = $this->trapezoid($ph, 6.45, 6.55, 8.45, 8.55);
+        $ph_waspada = max(
+            $this->trapezoid($ph, 5.95, 6.05, 6.45, 6.55),
+            $this->trapezoid($ph, 8.45, 8.55, 8.95, 9.05)
+        );
+        $ph_kritis  = max(
+            $this->trapezoid($ph, 0, 0, 5.95, 6.05),
+            $this->trapezoid($ph, 8.95, 9.05, 14.0, 14.0)
+        );
+
+        // 2. Membership Suhu
+        $suhu_normal  = $this->trapezoid($suhu, 25.95, 26.05, 30.95, 31.05);
+        $suhu_waspada = max(
+            $this->trapezoid($suhu, 23.95, 24.05, 25.95, 26.05),
+            $this->trapezoid($suhu, 30.95, 31.05, 32.95, 33.05)
+        );
+        $suhu_kritis  = max(
+            $this->trapezoid($suhu, 0, 0, 23.95, 24.05),
+            $this->trapezoid($suhu, 32.95, 33.05, 60.0, 60.0)
+        );
+
+        // 3. Membership TDS
+        $tds_normal  = $this->trapezoid($tds, 0, 0, 495, 505);
+        $tds_waspada = $this->trapezoid($tds, 495, 505, 995, 1005);
+        $tds_kritis  = $this->trapezoid($tds, 995, 1005, 99999, 99999);
+
+        // 4. Membership Kekeruhan
+        $keruh_normal  = $this->trapezoid($ntu, 0, 0, 19.95, 20.05);
+        $keruh_waspada = $this->trapezoid($ntu, 19.95, 20.05, 49.95, 50.05);
+        $keruh_kritis  = $this->trapezoid($ntu, 49.95, 50.05, 99999, 99999);
+
+        // Rule Base Mamdani:
+        // - Baik: seluruh parameter dalam kondisi normal
+        // - Cukup (Sedang): ada parameter waspada dan tidak ada yang kritis
+        // - Buruk: ada parameter kritis
+        $mu_all_normal  = min($ph_normal, $suhu_normal, $tds_normal, $keruh_normal);
+        $mu_any_waspada = max($ph_waspada, $suhu_waspada, $tds_waspada, $keruh_waspada);
+        $mu_any_kritis  = max($ph_kritis, $suhu_kritis, $tds_kritis, $keruh_kritis);
+
+        $rule_outputs = [
+            'baik'  => $mu_all_normal,
+            'cukup' => min($mu_any_waspada, 1.0 - $mu_any_kritis),
+            'buruk' => $mu_any_kritis,
         ];
-
-        // 2. Membership Suhu (SOP PDF 4.1: Dingin 0-28°C, Optimal 26-34°C, Panas 32-40°C)
-        $suhu_membership = [
-            'dingin'  => $this->trapezoid($suhu, 0, 0, 24.0, 26.0),
-            'optimal' => $this->trapezoid($suhu, 25.0, 27.0, 33.0, 35.0),
-            'panas'   => $this->trapezoid($suhu, 34.0, 36.0, 40.0, 40.0), 
-        ];
-
-        // 3. Membership TDS (Normal <= 500 ppm)
-        $tds_normal = $this->trapezoid($tds, 0, 0, 450, 500);
-        $tds_sedang = $this->trapezoid($tds, 450, 500, 900, 1000);
-        $tds_tinggi = $this->trapezoid($tds, 900, 1000, 9999, 9999); 
-
-        // 4. Membership Kekeruhan (SOP PDF 4.1: Optimal 3 - 43 NTU)
-        $keruh_membership = [
-            'jernih'  => $this->trapezoid($ntu, 0, 0, 3.0, 5.0),
-            'optimal' => $this->trapezoid($ntu, 3.0, 5.0, 40.0, 43.0), 
-            'keruh'   => $this->trapezoid($ntu, 40.0, 43.0, 9999, 9999), 
-        ];
-
-        // Rule Base Fuzzy Mamdani
-        $base_rules = [
-            ['asam', 'dingin', 'jernih', 'buruk'],
-            ['asam', 'dingin', 'optimal', 'buruk'],
-            ['asam', 'dingin', 'keruh', 'buruk'],
-            ['asam', 'optimal', 'jernih', 'cukup'],
-            ['asam', 'optimal', 'optimal', 'cukup'],
-            ['asam', 'optimal', 'keruh', 'buruk'],
-            ['asam', 'panas', 'jernih', 'buruk'],
-            ['asam', 'panas', 'optimal', 'buruk'],
-            ['asam', 'panas', 'keruh', 'buruk'],
-
-            ['netral', 'dingin', 'jernih', 'cukup'],
-            ['netral', 'dingin', 'optimal', 'cukup'],
-            ['netral', 'dingin', 'keruh', 'buruk'],
-            ['netral', 'optimal', 'jernih', 'baik'],
-            ['netral', 'optimal', 'optimal', 'baik'],
-            ['netral', 'optimal', 'keruh', 'cukup'],
-            ['netral', 'panas', 'jernih', 'cukup'],
-            ['netral', 'panas', 'optimal', 'cukup'],
-            ['netral', 'panas', 'keruh', 'buruk'],
-
-            ['basa', 'dingin', 'jernih', 'buruk'],
-            ['basa', 'dingin', 'optimal', 'buruk'],
-            ['basa', 'dingin', 'keruh', 'buruk'],
-            ['basa', 'optimal', 'jernih', 'cukup'],
-            ['basa', 'optimal', 'optimal', 'cukup'],
-            ['basa', 'optimal', 'keruh', 'buruk'],
-            ['basa', 'panas', 'jernih', 'buruk'],
-            ['basa', 'panas', 'optimal', 'buruk'],
-            ['basa', 'panas', 'keruh', 'buruk'],
-        ];
-
-        $rule_outputs = ['buruk' => 0, 'cukup' => 0, 'baik' => 0];
-
-        foreach ($base_rules as $rule) {
-            [$ph_key, $suhu_key, $keruh_key, $output_label] = $rule;
-            $mu_ph    = $ph_membership[$ph_key] ?? 0;
-            $mu_suhu  = $suhu_membership[$suhu_key] ?? 0;
-            $mu_keruh = $keruh_membership[$keruh_key] ?? 0;
-
-            $mu_normal = min($mu_ph, $mu_suhu, $mu_keruh, $tds_normal);
-            $rule_outputs[$output_label] = max($rule_outputs[$output_label], $mu_normal);
-
-            $mu_sedang = min($mu_ph, $mu_suhu, $mu_keruh, $tds_sedang);
-            $sedang_label = ($output_label === 'buruk') ? 'buruk' : 'cukup';
-            $rule_outputs[$sedang_label] = max($rule_outputs[$sedang_label], $mu_sedang);
-
-            $mu_tinggi = min($mu_ph, $mu_suhu, $mu_keruh, $tds_tinggi);
-            $rule_outputs['buruk'] = max($rule_outputs['buruk'], $mu_tinggi);
-        }
 
         // Defuzzifikasi Centroid
         $numerator = 0;
         $denominator = 0;
 
-        for ($x = 0; $x <= 100; $x += 1) { 
+        for ($x = 0; $x <= 100; $x += 1) {
             $mu_buruk = min($rule_outputs['buruk'], $this->output_membership($x, 'buruk'));
             $mu_cukup = min($rule_outputs['cukup'], $this->output_membership($x, 'cukup'));
             $mu_baik  = min($rule_outputs['baik'], $this->output_membership($x, 'baik'));
@@ -383,7 +359,29 @@ class DashboardController extends Controller
         }
 
         if ($denominator == 0) return 0;
-        return round($numerator / $denominator, 2);
+
+        // Penyesuaian penalti proporsional kecil di dalam kategori masing-masing
+        // agar angka skor tetap mencerminkan jumlah parameter yang menyimpang
+        $baseScore = $numerator / $denominator;
+        $waspadaCount = 0;
+        if ($ph_waspada >= 0.5) $waspadaCount++;
+        if ($suhu_waspada >= 0.5) $waspadaCount++;
+        if ($tds_waspada >= 0.5) $waspadaCount++;
+        if ($keruh_waspada >= 0.5) $waspadaCount++;
+
+        $kritisCount = 0;
+        if ($ph_kritis >= 0.5) $kritisCount++;
+        if ($suhu_kritis >= 0.5) $kritisCount++;
+        if ($tds_kritis >= 0.5) $kritisCount++;
+        if ($keruh_kritis >= 0.5) $kritisCount++;
+
+        if ($kritisCount > 0) {
+            $baseScore = max(10, min(42, $baseScore - (($kritisCount - 1) * 5)));
+        } elseif ($waspadaCount > 0) {
+            $baseScore = max(48, min(72, $baseScore + 6 - (($waspadaCount - 1) * 5)));
+        }
+
+        return round($baseScore, 2);
     }
 
     private function ensureSensorQuality(Sensor $sensor)

@@ -13,31 +13,34 @@ class SensorDataSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Komen atau hapus truncate agar data lama TIDAK terhapus
-        // DB::table('sensors')->truncate();
+        // 1. Kosongkan tabel agar jumlah data benar-benar tepat 500
+        //    dan tidak tercampur data lama (Normal/Kritis)
+        DB::table('sensors')->truncate();
 
-        // 2. Set ke 20 karena kita hanya ingin menambah 20 data baru setiap kali dijalankan
-        $totalData = 20;
+        // 2. Set total data menjadi 500
+        $totalData = 500;
         $dataChunk = [];
         $now = Carbon::now();
 
-        // 3. Looping untuk membuat data historis (perbaiki syntax kondisi menjadi $i < $totalData)
+        // 3. Looping untuk membuat 500 data historis dengan kualitas air SEDANG
         for ($i = 0; $i < $totalData; $i++) {
-            
-            // Probabilitas: 60% Normal, 40% Kritis
-            $isCritical = mt_rand(1, 100) <= 40;
 
-            if ($isCritical) {
-                $ph        = mt_rand(1, 2) == 1 ? mt_rand(30, 55) / 10 : mt_rand(90, 110) / 10;
-                $suhu      = mt_rand(1, 2) == 1 ? mt_rand(150, 200) / 10 : mt_rand(330, 380) / 10;
-                $tds       = mt_rand(600, 1500);
-                $kekeruhan = mt_rand(55, 200);
-            } else {
-                $ph        = mt_rand(65, 80) / 10;
-                $suhu      = mt_rand(250, 290) / 10;
-                $tds       = mt_rand(150, 400);
-                $kekeruhan = mt_rand(0, 25);
-            }
+            // Rentang nilai "Sedang" (di antara batas Normal dan Kritis)
+            // pH: 5.6 - 6.4 (agak asam) atau 8.1 - 8.9 (agak basa)
+            $ph = mt_rand(1, 2) == 1
+                ? mt_rand(56, 64) / 10
+                : mt_rand(81, 89) / 10;
+
+            // Suhu: 21.0 - 24.9 °C (agak dingin) atau 29.1 - 32.5 °C (agak hangat)
+            $suhu = mt_rand(1, 2) == 1
+                ? mt_rand(210, 249) / 10
+                : mt_rand(291, 325) / 10;
+
+            // TDS: 401 - 599 ppm
+            $tds = mt_rand(401, 599);
+
+            // Kekeruhan: 26 - 54 NTU
+            $kekeruhan = mt_rand(26, 54);
 
             $timestamp = (clone $now)->subHours($i);
 
@@ -53,11 +56,11 @@ class SensorDataSeeder extends Seeder
             // 4. Insert per 250 data agar efisien di memori database
             if (count($dataChunk) === 250) {
                 DB::table('sensors')->insert($dataChunk);
-                $dataChunk = []; 
+                $dataChunk = [];
             }
         }
 
-        // 5. Insert sisa data
+        // 5. Insert sisa data jika ada
         if (!empty($dataChunk)) {
             DB::table('sensors')->insert($dataChunk);
         }

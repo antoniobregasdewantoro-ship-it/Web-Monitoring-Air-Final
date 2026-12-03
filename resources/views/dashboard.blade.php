@@ -1243,12 +1243,17 @@ function formatTimeLabel(dateStr) {
 }
 
 function calculateGaugeScore(ph, suhu, tds, ntu) {
-    let score = 100;
-    if (ph < 6.5 || ph > 8.5) score -= 25;
-    if (suhu < 26.0 || suhu > 31.0) score -= 25;
-    if (tds > 500) score -= 25;
-    if (ntu > 20.0) score -= 25;
-    return Math.max(10, Math.min(100, score));
+    const statuses = [evalPh(ph), evalSuhu(suhu), evalTds(tds), evalKekeruhan(ntu)];
+    const kritisCount = statuses.filter(s => s === 'Kritis').length;
+    const waspadaCount = statuses.filter(s => s === 'Waspada').length;
+
+    if (kritisCount > 0) {
+        return Math.max(10, 40 - ((kritisCount - 1) * 8));
+    }
+    if (waspadaCount > 0) {
+        return Math.max(48, 65 - ((waspadaCount - 1) * 5));
+    }
+    return 88;
 }
 
 function updateChartStats(key, arrData, unit = '') {
@@ -2071,6 +2076,15 @@ function triggerAiRecommendation() {
         contentText.style.display = 'block';
         contentText.className = 'ai-result-container';
         contentText.innerHTML = generateRecommendationCardsHtml(data);
+
+        // Sinkronkan kartu atas dengan data & skor diagnosis terbaru
+        if (data && data.status === 'success' && data.sensor_data) {
+            const syncedLatest = {
+                ...data.sensor_data,
+                kualitas: data.hybrid_ai?.skor_kualitas ?? null
+            };
+            updateSensorBadgesAndValues(syncedLatest);
+        }
     }
 }
 

@@ -823,11 +823,9 @@ function evaluateWaterQuality(item) {
     let tds = parseFloat(item?.tds) || 0;
     let kekeruhan = parseFloat(item?.kekeruhan) || 0;
 
-    let score = 100;
-    if (ph < 6.5 || ph > 8.5) score -= 25;
-    if (suhu < 26.0 || suhu > 31.5) score -= 25;
-    if (tds > 500) score -= 25;
-    if (kekeruhan > 25.0) score -= 25;
+    let isKritis = (ph < 6.0 || ph > 9.0) || (suhu < 24.0 || suhu > 33.0) || tds > 1000 || kekeruhan > 50.0;
+    let isWaspada = (ph < 6.5 || ph > 8.5) || (suhu < 26.0 || suhu > 31.0) || tds > 500 || kekeruhan > 20.0;
+    let score = isKritis ? 25 : (isWaspada ? 58 : 88);
 
     let kualitas = item?.kualitas !== undefined && item?.kualitas !== null ? parseFloat(item.kualitas) : score;
 
